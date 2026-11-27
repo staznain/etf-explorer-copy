@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Graph | ETF Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+
+        <header class="topbar topbar-with-tabs">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+                <p class="subtitle">See how ETFs connect through holdings and sectors.</p>
+            </div>
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab">Home</a>
+                <a href="search.html" class="app-tab">ETF Search</a>
+                <a href="compare.html" class="app-tab">ETF Comparison</a>
+                <a href="graph.html" class="app-tab active">Relationship Graph</a>
+            </nav>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                Neo4j Graph
+            </div>
+        </header>
+
+
+        <main class="graph-page">
+
+            <section class="graph-hero">
+                <p class="eyebrow">RELATIONSHIP GRAPH</p>
+                <h1>See what two ETFs actually share.</h1>
+                <p>
+                    Compare their strongest holdings and sector exposures through an interactive Neo4j-powered network.
+                </p>
+            </section>
+
+
+            <section class="graph-picker-card">
+                <div class="compare-picker-side">
+                    <label for="graphETF1">ETF 1</label>
+                    <select id="graphETF1" class="ticker-search-input"></select>
+                </div>
+
+                <div class="compare-vs">VS</div>
+
+                <div class="compare-picker-side">
+                    <label for="graphETF2">ETF 2</label>
+                    <select id="graphETF2" class="ticker-search-input"></select>
+                </div>
+
+                <button id="generateGraph" class="compare-run-button">
+                    Generate Graph
+                </button>
+            </section>
+
+
+            <section class="graph-legend">
+                <div><span class="legend-dot legend-etf"></span>ETF</div>
+                <div><span class="legend-dot legend-shared"></span>Shared holding</div>
+                <div><span class="legend-dot legend-stock"></span>Unique holding</div>
+                <div><span class="legend-dot legend-sector"></span>Sector</div>
+                <div class="graph-hint">Click a node to isolate its relationships.</div>
+            </section>
+
+
+            <section class="graph-stage-card">
+                <div id="graphLoading" class="graph-loading">
+                    Choose two ETFs to generate their relationship graph.
+                </div>
+
+                <svg
+                    id="relationshipGraph"
+                    class="relationship-graph hidden"
+                    viewBox="0 0 1200 700"
+                    role="img"
+                    aria-label="ETF relationship graph"
+                ></svg>
+
+                <div id="graphTooltip" class="graph-tooltip"></div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="graph.js"></script>
+</body>
+</html>
