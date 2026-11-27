@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETFExplorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home-body">
+
+    <div class="app home-app">
+
+        <header class="topbar topbar-with-tabs home-topbar">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+            </div>
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab active">Home</a>
+                <a href="search.html" class="app-tab">ETF Search</a>
+                <a href="compare.html" class="app-tab">ETF Comparison</a>
+                <a href="graph.html" class="app-tab">Relationship Graph</a>
+            </nav>
+
+            <div class="home-header-spacer"></div>
+        </header>
+
+
+        <main class="home-main">
+
+            <section class="home-hero">
+
+                <h1>
+                    <span>ETF Investing</span> Made Easy
+                </h1>
+
+                <form id="aiSearchForm" class="ai-search-form">
+                    <div class="ai-search-shell">
+                        <div class="ai-search-sparkle">✦</div>
+
+                        <input
+                            id="aiSearchInput"
+                            type="text"
+                            placeholder="What kind of investment are you looking for?"
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button id="aiSearchButton" type="submit" aria-label="Search">
+                            <span class="search-icon"></span>
+                        </button>
+                    </div>
+
+                    <p id="aiSearchStatus" class="ai-search-status"></p>
+                </form>
+
+            </section>
+
+
+            <section class="home-feature-row">
+
+                <div class="home-feature">
+                    <div class="home-feature-icon">ϟ</div>
+                    <div>
+                        <strong>AI-Powered Search</strong>
+                        <p>Describe what you want in plain English.</p>
+                    </div>
+                </div>
+
+                <div class="home-feature-divider"></div>
+
+                <div class="home-feature">
+                    <div class="home-feature-icon">▥</div>
+                    <div>
+                        <strong>ETF Discovery</strong>
+                        <p>Explore funds that match your goals.</p>
+                    </div>
+                </div>
+
+                <div class="home-feature-divider"></div>
+
+                <div class="home-feature">
+                    <div class="home-feature-icon">◇</div>
+                    <div>
+                        <strong>Side-by-Side Comparison</strong>
+                        <p>Compare ETFs across key metrics.</p>
+                    </div>
+                </div>
+
+                <div class="home-feature-divider"></div>
+
+                <div class="home-feature">
+                    <div class="home-feature-icon">⌘</div>
+                    <div>
+                        <strong>Relationship Graph</strong>
+                        <p>See how ETFs, holdings, and sectors are connected.</p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="home.js"></script>
+
+</body>
+</html>
