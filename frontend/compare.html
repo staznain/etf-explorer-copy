@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETF Comparison | ETF Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header class="topbar topbar-with-tabs">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+                <p class="subtitle">
+                    Compare two ETFs side by side without the jargon.
+                </p>
+            </div>
+
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab ">Home</a>
+                <a href="search.html" class="app-tab ">ETF Search</a>
+                <a href="compare.html" class="app-tab active">ETF Comparison</a>
+                <a href="graph.html" class="app-tab">Relationship Graph</a>
+            </nav>
+  
+
+            <div class="status">
+                <span class="status-dot"></span>
+                Live ETF Data
+            </div>
+        </header>
+
+
+        <main class="compare-page compare-page-v2">
+
+            <section class="compare-hero compare-hero-v2">
+                <p class="eyebrow">ETF COMPARISON</p>
+                <h1>Compare two ETFs</h1>
+                <p>
+                    Search for two ticker symbols and see how they differ across cost,
+                    diversification, risk, return, sectors, and holdings.
+                </p>
+            </section>
+
+
+            <section class="compare-picker-card">
+
+                <div class="compare-picker-side">
+                    <label for="leftETF">ETF 1</label>
+                    <div class="ticker-search-wrap">
+                        <input
+                            id="leftETF"
+                            class="ticker-search-input"
+                            list="etfOptions"
+                            placeholder="Search ticker, e.g. VOO"
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <div class="compare-vs">VS</div>
+
+                <div class="compare-picker-side">
+                    <label for="rightETF">ETF 2</label>
+                    <div class="ticker-search-wrap">
+                        <input
+                            id="rightETF"
+                            class="ticker-search-input"
+                            list="etfOptions"
+                            placeholder="Search ticker, e.g. QQQ"
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <datalist id="etfOptions"></datalist>
+
+                <button id="runComparison" class="compare-run-button">
+                    Compare ETFs
+                </button>
+
+            </section>
+
+
+            <section id="comparisonEmptyState" class="comparison-empty-state">
+                <div class="comparison-empty-icon">↔</div>
+                <strong>Choose two ETFs to begin</strong>
+                <span>We’ll break down what each fund does better and where they differ.</span>
+            </section>
+
+
+            <section id="comparisonResults" class="comparison-results hidden">
+
+                <section id="comparisonSummary" class="comparison-summary-grid"></section>
+
+
+                <section class="detail-section">
+                    <div class="section-header">
+                        <p class="eyebrow">AT A GLANCE</p>
+                        <h2>Key metrics</h2>
+                        <p>Cost, size, diversification, return, and risk side by side.</p>
+                    </div>
+
+                    <div id="compareMetrics" class="comparison-table-card"></div>
+                </section>
+
+
+                <section class="detail-section">
+                    <div class="section-header">
+                        <h2>Sector Exposure</h2>
+                        <p>
+                            See how differently each ETF allocates across the economy.
+                        </p>
+                    </div>
+
+                    <div id="sectorComparison" class="comparison-table-card"></div>
+                </section>
+
+
+                <section class="detail-section">
+                    <div class="section-header">
+                        <h2>Shared Holdings</h2>
+                        <p>
+                            Stocks owned by both funds, ranked by their combined portfolio weight.
+                        </p>
+                    </div>
+
+                    <div id="sharedHoldings" class="comparison-table-card"></div>
+                </section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="compare.js"></script>
+
+</body>
+</html>
