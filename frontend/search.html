@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETF Search | ETF Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header class="topbar topbar-with-tabs">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+                <p class="subtitle">
+                    Find ETFs using preferences that actually make sense.
+                </p>
+            </div>
+
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab">Home</a>
+                <a href="search.html" class="app-tab active">ETF Search</a>
+                <a href="compare.html" class="app-tab">ETF Comparison</a>
+                <a href="graph.html" class="app-tab">Relationship Graph</a>
+            </nav>
+  
+
+            <div class="status">
+                <span class="status-dot"></span>
+                Live ETF Data
+            </div>
+        </header>
+
+
+        <main class="search-layout">
+
+            <aside class="filters beginner-filters">
+
+                <div class="panel-title search-panel-title">
+                    <p class="eyebrow">YOUR PREFERENCES</p>
+                    <h2>Find your fit</h2>
+                    <p>Choose what matters to you. We translate it into ETF metrics.</p>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <label for="goal">What are you looking for?</label>
+                    <select id="goal">
+                        <option value="">No preference</option>
+                        <option value="broad">Broad diversification</option>
+                        <option value="income">Income</option>
+                        <option value="stability">More stability</option>
+                    </select>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <label for="risk">How much risk are you comfortable with?</label>
+                    <select id="risk">
+                        <option value="">No preference</option>
+                        <option value="lower">Lower</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="higher">Higher</option>
+                    </select>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <label for="diversification">How diversified do you want to be?</label>
+                    <select id="diversification">
+                        <option value="">No preference</option>
+                        <option value="very">Very diversified</option>
+                        <option value="balanced">Balanced</option>
+                        <option value="focused">More focused</option>
+                    </select>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <label for="fees">How important are low fees?</label>
+                    <select id="fees">
+                        <option value="">No preference</option>
+                        <option value="very">Very important</option>
+                        <option value="somewhat">Somewhat important</option>
+                        <option value="not">Not a priority</option>
+                    </select>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <label for="income">Do you want dividend income?</label>
+                    <select id="income">
+                        <option value="">No preference</option>
+                        <option value="prioritize">Prioritize income</option>
+                        <option value="some">Some income is good</option>
+                        <option value="not">Not important</option>
+                    </select>
+                </div>
+
+
+                <div class="beginner-filter-group">
+                    <div class="filter-heading-row">
+                        <label>What industries do you want exposure to?</label>
+                    </div>
+
+                    <p class="filter-helper">
+                        Pick any sectors you want the ETF to meaningfully include.
+                    </p>
+
+                    <div id="sectorChips" class="sector-chip-grid">
+                        <button type="button" class="sector-chip" data-sector="INFORMATION TECHNOLOGY">Technology</button>
+                        <button type="button" class="sector-chip" data-sector="HEALTHCARE">Healthcare</button>
+                        <button type="button" class="sector-chip" data-sector="FINANCIALS">Financials</button>
+                        <button type="button" class="sector-chip" data-sector="CONSUMER DISCRETIONARY">Consumer</button>
+                        <button type="button" class="sector-chip" data-sector="ENERGY">Energy</button>
+                        <button type="button" class="sector-chip" data-sector="INDUSTRIALS">Industrials</button>
+                        <button type="button" class="sector-chip" data-sector="COMMUNICATION SERVICES">Communications</button>
+                        <button type="button" class="sector-chip" data-sector="REAL ESTATE">Real Estate</button>
+                    </div>
+                </div>
+
+
+                <details class="advanced-filters">
+                    <summary>
+                        <span>Advanced Filters</span>
+                        <span class="advanced-chevron">⌄</span>
+                    </summary>
+
+                    <div class="advanced-filter-body">
+
+                        <div class="filter-group compact-filter-group">
+                            <div class="filter-heading-row">
+                                <label>Maximum Expense Ratio</label>
+                                <span class="info-icon" tabindex="0">
+                                    i
+                                    <span class="info-tooltip">
+                                        The ETF's annual management fee. Lower generally means less of your return is lost to fees.
+                                    </span>
+                                </span>
+                            </div>
+
+                            <select id="expenseRatio">
+                                <option value="">Any</option>
+                                <option value="0.0005">0.05%</option>
+                                <option value="0.001">0.10%</option>
+                                <option value="0.002">0.20%</option>
+                                <option value="0.005">0.50%</option>
+                            </select>
+                        </div>
+
+
+                        <div class="filter-group compact-filter-group">
+                            <div class="filter-heading-row">
+                                <label>Minimum Fund Size</label>
+                                <span class="info-icon" tabindex="0">
+                                    i
+                                    <span class="info-tooltip">
+                                        Total assets invested in the ETF. Larger funds are usually more established and widely traded.
+                                    </span>
+                                </span>
+                            </div>
+
+                            <select id="aum">
+                                <option value="">Any</option>
+                                <option value="1000000000">$1B</option>
+                                <option value="10000000000">$10B</option>
+                                <option value="50000000000">$50B</option>
+                                <option value="100000000000">$100B</option>
+                            </select>
+                        </div>
+
+
+                        <div class="filter-group compact-filter-group">
+                            <div class="filter-heading-row">
+                                <label>Minimum Dividend Yield</label>
+                                <span class="info-icon" tabindex="0">
+                                    i
+                                    <span class="info-tooltip">
+                                        The annual dividend income paid by the ETF relative to its value.
+                                    </span>
+                                </span>
+                            </div>
+
+                            <select id="dividendYield">
+                                <option value="">Any</option>
+                                <option value="0.005">0.50%</option>
+                                <option value="0.01">1.00%</option>
+                                <option value="0.015">1.50%</option>
+                                <option value="0.02">2.00%</option>
+                            </select>
+                        </div>
+
+
+                        <div class="filter-group compact-filter-group">
+                            <div class="filter-heading-row">
+                                <label>Maximum Volatility</label>
+                                <span class="info-icon" tabindex="0">
+                                    i
+                                    <span class="info-tooltip">
+                                        How much returns tend to move around. Lower volatility generally means a smoother ride.
+                                    </span>
+                                </span>
+                            </div>
+
+                            <select id="volatility">
+                                <option value="">Any</option>
+                                <option value="0.15">15%</option>
+                                <option value="0.20">20%</option>
+                                <option value="0.25">25%</option>
+                                <option value="0.30">30%</option>
+                            </select>
+                        </div>
+
+
+                        <div class="filter-group compact-filter-group">
+                            <div class="filter-heading-row">
+                                <label>Minimum Holdings</label>
+                                <span class="info-icon" tabindex="0">
+                                    i
+                                    <span class="info-tooltip">
+                                        The number of investments inside the ETF. More holdings can indicate broader diversification.
+                                    </span>
+                                </span>
+                            </div>
+
+                            <select id="holdingsCount">
+                                <option value="">Any</option>
+                                <option value="50">50+</option>
+                                <option value="100">100+</option>
+                                <option value="500">500+</option>
+                                <option value="1000">1,000+</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </details>
+
+
+                <button id="applyFilters" class="primary-search-button">
+                    Find ETFs
+                </button>
+
+                <button id="resetFilters" class="secondary-button">
+                    Reset preferences
+                </button>
+
+            </aside>
+
+
+            <section class="content">
+
+                <div class="results-header search-results-header">
+                    <div>
+                        <p class="eyebrow">ETF SEARCH</p>
+                        <h1>Explore ETFs</h1>
+                        <p>
+                            Results are matched to your preferences using real fund data.
+                        </p>
+                    </div>
+
+                    <div class="result-count">
+                        <span id="resultCount">0</span>
+                        <small>ETFs found</small>
+                    </div>
+                </div>
+
+
+                <div id="activeFilters" class="active-filter-row"></div>
+
+
+                <div id="etfGrid" class="etf-grid search-etf-grid">
+
+                    <div class="loading">
+                        Loading ETF data...
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
