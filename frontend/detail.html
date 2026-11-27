@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETF Details | ETF Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header class="topbar topbar-with-tabs">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+                <p class="subtitle">Understand what is inside an ETF and what the numbers mean.</p>
+            </div>
+
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab ">Home</a>
+                <a href="search.html" class="app-tab ">ETF Search</a>
+                <a href="compare.html" class="app-tab ">ETF Comparison</a>
+                <a href="graph.html" class="app-tab">Relationship Graph</a>
+            </nav>
+  
+
+            <a href="search.html" class="back-link">← Back to Explorer</a>
+        </header>
+
+
+        <main class="detail-page">
+
+            <section class="detail-hero-card">
+
+                <div class="detail-hero-main">
+                    <p class="eyebrow">ETF DETAILS</p>
+                    <h1 id="detailSymbol">Loading...</h1>
+                    <p id="detailSummary" class="detail-summary">
+                        Loading fund overview...
+                    </p>
+
+                    <div id="detailTags" class="detail-tags"></div>
+                </div>
+
+                <div class="detail-hero-side">
+                    <span class="detail-hero-label">Quick read</span>
+                    <p id="quickRead">
+                        We are translating the fund data into a simpler overview.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <section>
+
+                <div class="section-header detail-section-heading">
+                    <div>
+                        <p class="eyebrow">AT A GLANCE</p>
+                        <h2>Key fund metrics</h2>
+                    </div>
+
+                    <p>
+                        Cost, size, income, diversification, return, and risk in one place.
+                    </p>
+                </div>
+
+                <div id="profileGrid" class="detail-profile-grid"></div>
+
+            </section>
+
+
+            <section class="detail-insight-strip">
+
+                <div class="insight-strip-item">
+                    <span>Largest sector</span>
+                    <strong id="largestSector">Loading...</strong>
+                </div>
+
+                <div class="insight-strip-item">
+                    <span>Largest holding</span>
+                    <strong id="largestHolding">Loading...</strong>
+                </div>
+
+                <div class="insight-strip-item">
+                    <span>Top 10 concentration</span>
+                    <strong id="topTenConcentration">Loading...</strong>
+                </div>
+
+            </section>
+
+
+            <section class="detail-breakdown-grid">
+
+                <div class="detail-section detail-breakdown-panel">
+
+                    <div class="section-header">
+                        <h2>Sector Exposure</h2>
+                        <p>
+                            Where the fund is invested across different parts of the economy.
+                        </p>
+                    </div>
+
+                    <div id="sectorList" class="sector-list"></div>
+
+                </div>
+
+
+                <div class="detail-section detail-breakdown-panel">
+
+                    <div class="section-header">
+                        <h2>Top 10 Holdings</h2>
+                        <p>
+                            The ten biggest individual positions inside the ETF.
+                        </p>
+                    </div>
+
+                    <div id="holdingsList" class="holdings-list"></div>
+
+                </div>
+
+            </section>
+
+
+            <section class="detail-section performance-section">
+
+                <div class="section-header performance-header">
+                    <div>
+                        <p class="eyebrow">PERFORMANCE</p>
+                        <h2>5-Year Return</h2>
+                        <p>
+                            Growth of the ETF over the last five years, shown as cumulative return.
+                        </p>
+                    </div>
+
+                    <div id="performanceLatest" class="performance-latest"></div>
+                </div>
+
+                <div id="performanceChart" class="performance-chart">
+                    <div class="loading">Loading price history...</div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="detail.js"></script>
+
+</body>
+</html>
