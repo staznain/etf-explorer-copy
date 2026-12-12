@@ -1,3 +1,9 @@
+"""Legacy single-key weekly ETF price extractor.
+
+The script requests Alpha Vantage weekly adjusted prices for the shared ETF
+universe, writes each raw JSON response separately, and skips symbols already
+downloaded so interrupted runs can resume."""
+
 import requests
 import json
 import os
@@ -27,6 +33,7 @@ os.makedirs(RAW_DIR, exist_ok=True)
 
 
 def is_rate_limited(data):
+    """Detect Alpha Vantage quota messages so the script stops cleanly instead of saving them as price data."""
     if not isinstance(data, dict):
         return False
 
@@ -39,6 +46,7 @@ def is_rate_limited(data):
 saved = 0
 skipped = 0
 
+# Per-symbol files serve as extraction checkpoints and prevent duplicate API calls.
 for index, symbol in enumerate(ETF_SYMBOLS, start=1):
     output_path = f"{RAW_DIR}/{symbol.lower()}_weekly_prices.json"
 
@@ -71,6 +79,8 @@ for index, symbol in enumerate(ETF_SYMBOLS, start=1):
         print("Run this same command again later. Existing files will be skipped automatically.")
         break
 
+    # Validate the expected response key before writing the raw file; error or
+    # informational API payloads should never enter the price transformation step.
     if "Weekly Adjusted Time Series" not in data:
         print(f"{symbol}: weekly price data was not returned. Skipping.")
         print(data)

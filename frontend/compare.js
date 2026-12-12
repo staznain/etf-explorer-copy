@@ -1,3 +1,9 @@
+/*
+ * ETF Comparison page.
+ * This file loads two ETFs, requests comparison data from Flask, and presents the
+ * differences through a summary, side-by-side metrics, sector exposure, and shared holdings.
+ */
+
 const API_URL = "http://127.0.0.1:5000";
 
 let currentLeft = "";
@@ -16,6 +22,7 @@ const SECTOR_COLORS = {
     "MATERIALS": "#f38f5b",
     "CONSUMER STAPLES": "#6dd4ff"
 };
+// Format a decimal ratio as a percentage for comparison metrics.
 
 
 function percent(value) {
@@ -25,6 +32,7 @@ function percent(value) {
 
     return (value * 100).toFixed(2) + "%";
 }
+// Format returns with an explicit plus sign when positive.
 
 
 function signedPercent(value) {
@@ -35,6 +43,7 @@ function signedPercent(value) {
     const sign = value > 0 ? "+" : "";
     return sign + (value * 100).toFixed(2) + "%";
 }
+// Format a generic numeric metric to a fixed number of decimal places.
 
 
 function decimal(value) {
@@ -44,6 +53,7 @@ function decimal(value) {
 
     return Number(value).toFixed(2);
 }
+// Format the latest ETF price as currency.
 
 
 function formatPrice(value) {
@@ -53,6 +63,7 @@ function formatPrice(value) {
 
     return "$" + Number(value).toFixed(2);
 }
+// Convert net assets into readable fund-size units.
 
 
 function formatAUM(value) {
@@ -70,6 +81,7 @@ function formatAUM(value) {
 
     return "$" + value.toLocaleString();
 }
+// Format counts with locale separators.
 
 
 function formatNumber(value) {
@@ -79,6 +91,7 @@ function formatNumber(value) {
 
     return Number(value).toLocaleString();
 }
+// Populate both ETF selectors from the backend ETF universe.
 
 
 async function loadETFOptions() {
@@ -112,6 +125,7 @@ async function loadETFOptions() {
         console.error(error);
     }
 }
+// Build one side-by-side metric row and visually identify the stronger value.
 
 
 function metricRow(label, leftValue, rightValue, winner = null, note = "") {
@@ -134,6 +148,7 @@ function metricRow(label, leftValue, rightValue, winner = null, note = "") {
         </div>
     `;
 }
+// Return which ETF is preferable when a lower metric value is better.
 
 
 function compareLower(left, right) {
@@ -147,6 +162,7 @@ function compareLower(left, right) {
 
     return left < right ? "left" : "right";
 }
+// Return which ETF is preferable when a higher metric value is better.
 
 
 function compareHigher(left, right) {
@@ -160,6 +176,7 @@ function compareHigher(left, right) {
 
     return left > right ? "left" : "right";
 }
+// Create a plain-English comparison summary before showing detailed numbers.
 
 
 function renderSummary(profileData, leftAnalytics, rightAnalytics) {
@@ -229,6 +246,7 @@ function renderSummary(profileData, leftAnalytics, rightAnalytics) {
         `)
         .join("");
 }
+// Render the core side-by-side comparison table.
 
 
 function renderMetrics(profileData, leftAnalytics, rightAnalytics) {
@@ -323,6 +341,7 @@ function renderMetrics(profileData, leftAnalytics, rightAnalytics) {
         )}
     `;
 }
+// Render sector exposures so differences in portfolio composition are visible.
 
 
 function renderSectors(data) {
@@ -398,6 +417,7 @@ function renderSectors(data) {
         }).join("")}
     `;
 }
+// Render securities owned by both ETFs with each fund's portfolio weight.
 
 
 function renderSharedHoldings(data) {
@@ -459,6 +479,7 @@ function renderSharedHoldings(data) {
         }).join("")}
     `;
 }
+// Fetch comparison and analytics data for the selected pair and update every comparison section.
 
 
 async function runComparison() {

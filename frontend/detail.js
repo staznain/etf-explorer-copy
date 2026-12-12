@@ -1,3 +1,9 @@
+/*
+ * ETF Detail page.
+ * This file combines profile, holdings, sectors, analytics, and historical-return data
+ * from several Flask endpoints into one beginner-friendly ETF view.
+ */
+
 const API_URL = "http://127.0.0.1:5000";
 
 const params = new URLSearchParams(window.location.search);
@@ -18,6 +24,7 @@ const SECTOR_COLORS = [
     "#f38f5b",
     "#6dd4ff"
 ];
+// Format ratio metrics as percentages.
 
 
 function percent(value) {
@@ -27,6 +34,7 @@ function percent(value) {
 
     return (value * 100).toFixed(2) + "%";
 }
+// Format return values with an explicit sign.
 
 
 function signedPercent(value) {
@@ -38,6 +46,7 @@ function signedPercent(value) {
 
     return sign + (value * 100).toFixed(2) + "%";
 }
+// Format the latest ETF price as currency.
 
 
 function formatPrice(value) {
@@ -47,6 +56,7 @@ function formatPrice(value) {
 
     return "$" + Number(value).toFixed(2);
 }
+// Present net assets using readable billions/trillions.
 
 
 function formatAUM(value) {
@@ -68,6 +78,7 @@ function formatAUM(value) {
 
     return "$" + value.toLocaleString();
 }
+// Format integer-like values such as holdings count.
 
 
 function number(value) {
@@ -77,6 +88,7 @@ function number(value) {
 
     return Number(value).toLocaleString();
 }
+// Format generic decimal metrics such as the Sharpe ratio.
 
 
 function decimal(value) {
@@ -86,6 +98,7 @@ function decimal(value) {
 
     return Number(value).toFixed(2);
 }
+// Generate the reusable HTML structure for one explanatory metric card.
 
 
 function metricCard(label, value, explanation) {
@@ -101,6 +114,7 @@ function metricCard(label, value, explanation) {
         </div>
     `;
 }
+// Classify the expense ratio into a simple beginner-facing fee label.
 
 
 function getExpenseTag(value) {
@@ -118,6 +132,7 @@ function getExpenseTag(value) {
 
     return "Higher fee";
 }
+// Classify fund size into a simple AUM label.
 
 
 function getSizeTag(value) {
@@ -139,6 +154,7 @@ function getSizeTag(value) {
 
     return "Smaller fund";
 }
+// Build the high-level ETF tags shown near the page header.
 
 
 function buildTags(profile, sectors, analytics) {
@@ -176,6 +192,7 @@ function buildTags(profile, sectors, analytics) {
         .map(tag => `<span class="detail-tag">${tag}</span>`)
         .join("");
 }
+// Create the short plain-English interpretation shown before detailed metrics.
 
 
 function buildQuickRead(profile, sectors, holdings, analytics) {
@@ -213,6 +230,7 @@ function buildQuickRead(profile, sectors, holdings, analytics) {
     document.getElementById("detailSummary").textContent =
         `A simple breakdown of ${symbol}'s cost, diversification, portfolio mix, return, and risk.`;
 }
+// Fetch the ETF profile, holdings, sectors, and analytics in parallel and populate the page.
 
 
 async function loadETFDetails() {
@@ -270,6 +288,7 @@ async function loadETFDetails() {
             '<div class="loading">Performance data is unavailable.</div>';
     }
 }
+// Render top-level ETF identity, price, size, fee, and income information.
 
 
 function displayProfile(profile, analytics) {
@@ -325,6 +344,7 @@ function displayProfile(profile, analytics) {
         )}
     `;
 }
+// Render diversification, risk, return, and concentration metrics with explanations.
 
 
 function displayPortfolioHighlights(sectors, holdings, analytics) {
@@ -349,6 +369,7 @@ function displayPortfolioHighlights(sectors, holdings, analytics) {
     topTenConcentration.textContent =
         percent(analytics.top_10_concentration);
 }
+// Render sector exposures as proportional horizontal bars.
 
 
 function displaySectors(sectors) {
@@ -384,6 +405,7 @@ function displaySectors(sectors) {
         list.appendChild(item);
     });
 }
+// Render top holdings and make each ticker clickable for stock-history drill-down.
 
 
 function displayHoldings(holdings) {
@@ -440,9 +462,17 @@ function displayHoldings(holdings) {
             logo.remove();
         });
 
+        row.classList.add("holding-row-clickable");
+        row.title = `View ${holding.symbol} historical price`;
+        row.addEventListener("click", () => {
+            window.location.href =
+                `stock.html?symbol=${encodeURIComponent(holding.symbol)}`;
+        });
+
         list.appendChild(row);
     });
 }
+// Draw the five-year cumulative-return SVG chart and interactive hover state.
 
 
 function displayPerformanceChart(series) {

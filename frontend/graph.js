@@ -1,3 +1,9 @@
+/*
+ * Neo4j relationship graph page.
+ * The backend supplies graph-ready nodes and edges; this file positions them in SVG,
+ * draws weighted relationships, highlights shared nodes, and provides hover details.
+ */
+
 const API_URL = "http://127.0.0.1:5000";
 
 const leftSelect = document.getElementById("graphETF1");
@@ -27,6 +33,7 @@ const SECTOR_COLORS = {
 
 let currentGraph = null;
 let selectedNodeId = null;
+// Format relationship weights as percentages.
 
 
 function percent(value) {
@@ -36,6 +43,7 @@ function percent(value) {
 
     return (Number(value) * 100).toFixed(2) + "%";
 }
+// Format ETF net assets for node tooltips.
 
 
 function formatAUM(value) {
@@ -53,6 +61,7 @@ function formatAUM(value) {
 
     return "$" + Number(value).toLocaleString();
 }
+// Convert stored labels into readable title case.
 
 
 function titleCase(value) {
@@ -60,6 +69,7 @@ function titleCase(value) {
         .toLowerCase()
         .replace(/\b\w/g, character => character.toUpperCase());
 }
+// Create an SVG element using the correct XML namespace.
 
 
 function svgElement(tag, attrs = {}) {
@@ -71,6 +81,7 @@ function svgElement(tag, attrs = {}) {
 
     return element;
 }
+// Populate both graph selectors with the available ETF universe.
 
 
 async function loadETFOptions() {
@@ -95,6 +106,7 @@ async function loadETFOptions() {
         ? "QQQ"
         : (symbols[1] || symbols[0]);
 }
+// Assign stable screen coordinates to ETF, stock, and sector nodes.
 
 
 function buildPositions(data) {
@@ -165,6 +177,7 @@ function buildPositions(data) {
 
     return positions;
 }
+// Create the SVG path connecting a source node to a target node.
 
 
 function edgePath(start, end) {
@@ -179,6 +192,7 @@ function edgePath(start, end) {
         end.x, end.y
     ].join(" ");
 }
+// Build tooltip rows showing each ETF's weight in a shared node.
 
 
 function nodeWeightRows(node) {
@@ -193,6 +207,7 @@ function nodeWeightRows(node) {
         `)
         .join("");
 }
+// Display contextual node information near the user's pointer.
 
 
 function showTooltip(event, node) {
@@ -256,11 +271,13 @@ function showTooltip(event, node) {
     tooltip.style.left = left + "px";
     tooltip.style.top = top + "px";
 }
+// Hide the graph tooltip when the pointer leaves a node.
 
 
 function hideTooltip() {
     tooltip.classList.remove("visible");
 }
+// Dim unrelated nodes/edges so a selected node's relationships are easier to inspect.
 
 
 function setHighlight(nodeId) {
@@ -306,6 +323,7 @@ function setHighlight(nodeId) {
         );
     });
 }
+// Draw a compact two-line label inside or beside an SVG node.
 
 
 function addTwoLineLabel(group, text, className, y = -2) {
@@ -336,6 +354,7 @@ function addTwoLineLabel(group, text, className, y = -2) {
 
     group.appendChild(label);
 }
+// Render all nodes, edges, legends, labels, and interaction states from API graph data.
 
 
 function renderGraph(data) {
@@ -569,6 +588,7 @@ function renderGraph(data) {
     loading.classList.add("hidden");
     svg.classList.remove("hidden");
 }
+// Request Neo4j relationship data for the selected ETF pair and trigger rendering.
 
 
 async function generateGraph() {

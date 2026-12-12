@@ -1,16 +1,24 @@
+"""Standalone SQL examples used to validate and demonstrate the relational design.
+
+These queries exercise common application questions such as fees, AUM, sector
+exposure, holdings overlap, unique holdings, and portfolio concentration."""
+
+import os
 import psycopg2
 
 conn = psycopg2.connect(
-    host="localhost",
-    port="5432",
-    dbname="project_test",
-    user="hasnain"
-)
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=os.getenv("POSTGRES_PORT", "5432"),
+        dbname=os.getenv("POSTGRES_DB", "project_test"),
+        user=os.getenv("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or None
+    )
 
 cur = conn.cursor()
 
 
 # 1. LOWEST EXPENSE RATIO
+# Demonstrates sorting a fund-level metric directly from the etfs table.
 print("\n1. LOWEST EXPENSE RATIO")
 
 cur.execute("""
@@ -50,6 +58,7 @@ for row in cur.fetchall():
 
 
 # 4. TECHNOLOGY EXPOSURE
+# Filters the one-to-many sector table to compare technology weights across ETFs.
 print("\n4. TECHNOLOGY EXPOSURE")
 
 cur.execute("""
@@ -94,6 +103,7 @@ for row in cur.fetchall():
 
 
 # 7. SHARED HOLDINGS BETWEEN VOO AND QQQ
+# Self-join on constituent symbol to find securities owned by both portfolios.
 print("\n7. SHARED HOLDINGS BETWEEN VOO AND QQQ")
 
 cur.execute("""
@@ -115,6 +125,7 @@ for row in cur.fetchall():
 
 
 # 8. HOLDINGS UNIQUE TO VOO
+# NOT IN removes any constituent also present in QQQ, leaving VOO-only holdings.
 print("\n8. HOLDINGS UNIQUE TO VOO")
 
 cur.execute("""
@@ -149,6 +160,7 @@ for row in cur.fetchall():
 
 
 # 10. TOP 10 HOLDINGS CONCENTRATION
+# ROW_NUMBER ranks holdings within each ETF before summing the ten largest weights.
 print("\n10. TOP 10 HOLDINGS CONCENTRATION")
 
 cur.execute("""

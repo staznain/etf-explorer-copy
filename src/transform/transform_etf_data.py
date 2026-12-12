@@ -1,3 +1,9 @@
+"""Transform raw Alpha Vantage ETF profiles into consistent processed tables.
+
+The raw API response mixes fund-level fields, sector arrays, and holding arrays.
+This script separates those structures, coerces numeric fields, adds join keys,
+and writes clean CSV checkpoints for the database-loading stage."""
+
 import json
 import pandas as pd
 import os
@@ -14,6 +20,7 @@ all_holdings = []
 
 
 def safe_float(value):
+    """Convert an API value to float when possible; return None so invalid values can become SQL NULLs."""
     try:
         return float(value)
     except (ValueError, TypeError):
@@ -22,6 +29,8 @@ def safe_float(value):
 
 loaded_symbols = []
 
+# Build one combined profile, sector, and holdings dataset from the per-ETF raw
+# files. Missing files are skipped rather than stopping the entire transformation.
 for symbol in ETF_SYMBOLS:
     profile_path = f"data/raw/{symbol.lower()}_profile.json"
 
@@ -48,6 +57,8 @@ for symbol in ETF_SYMBOLS:
         "last_updated": data.get("last_updated")
     })
 
+    # Sector weights arrive as strings in some responses, so they are explicitly
+    # coerced to numeric values before storage.
     sectors_df = pd.DataFrame(data.get("sectors", []))
 
     if not sectors_df.empty:
@@ -58,6 +69,9 @@ for symbol in ETF_SYMBOLS:
         sectors_df["etf_symbol"] = symbol
         all_sectors.append(sectors_df)
 
+    # etf_symbol is added as the parent key that links every holding back to its
+    # fund. Placeholder "n/a" securities are removed because they cannot be used
+    # for ticker-level joins or historical-price drill-down.
     holdings_df = pd.DataFrame(data.get("holdings", []))
 
     if not holdings_df.empty:
@@ -89,6 +103,8 @@ holdings_df = (
     else pd.DataFrame(columns=["symbol", "description", "weight", "etf_symbol"])
 )
 
+# The processed CSVs form an inspectable checkpoint between ETL and PostgreSQL.
+# This avoids having to call the external API again when only the database changes.
 profiles_df.to_csv(
     "data/processed/etf_profiles.csv",
     index=False

@@ -1,22 +1,31 @@
+"""Build the Neo4j relationship graph from the relational PostgreSQL source data.
+
+PostgreSQL remains the source of truth for structured ETF data. This loader copies
+only the relationship-oriented subset into Neo4j so the application can traverse
+ETF -> Stock and ETF -> Sector connections directly."""
+
 import os
 import psycopg2
 from neo4j import GraphDatabase
 
 NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://127.0.0.1:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "apan5400")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 
 
 def get_postgres_connection():
+    """Open the local PostgreSQL connection used to read the cleaned ETF tables."""
     return psycopg2.connect(
-        host="localhost",
-        port="5432",
-        dbname="project_test",
-        user="hasnain"
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=os.getenv("POSTGRES_PORT", "5432"),
+        dbname=os.getenv("POSTGRES_DB", "project_test"),
+        user=os.getenv("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or None
     )
 
 
 def read_postgres_data():
+    """Read ETF profiles, holdings, and sectors from PostgreSQL into DataFrames for graph loading."""
     conn = get_postgres_connection()
     cur = conn.cursor()
 
@@ -87,6 +96,7 @@ def read_postgres_data():
 
 
 def load_neo4j():
+    """Rebuild the Neo4j nodes, constraints, and weighted relationships used by the graph feature."""
     etfs, holdings, sectors = read_postgres_data()
 
     driver = GraphDatabase.driver(
@@ -94,6 +104,8 @@ def load_neo4j():
         auth=(NEO4J_USER, NEO4J_PASSWORD)
     )
 
+    # The course project rebuilds this small relationship graph from the current
+    # PostgreSQL snapshot, which avoids stale nodes or relationships between runs.
     with driver.session(database="neo4j") as session:
         session.run("MATCH (n) DETACH DELETE n")
 

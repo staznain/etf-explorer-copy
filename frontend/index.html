@@ -1,3 +1,8 @@
+<!--
+  ETF Explorer homepage.
+  Provides navigation, the natural-language search entry point, and high-level feature
+  descriptions. Search behavior is implemented in home.js and routed through Flask.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +16,7 @@
 
     <div class="app home-app">
 
+        <!-- Shared application navigation used across the main ETF Explorer views. -->
         <header class="topbar topbar-with-tabs home-topbar">
             <div class="brand-block">
                 <div class="logo">ETF<span>Explorer</span></div>
@@ -29,6 +35,7 @@
 
         <main class="home-main">
 
+            <!-- Primary entry point: users can describe an ETF goal in plain English. -->
             <section class="home-hero">
 
                 <h1>
@@ -58,6 +65,7 @@
             </section>
 
 
+            <!-- Briefly introduces the three major discovery workflows before the user enters them. -->
             <section class="home-feature-row">
 
                 <div class="home-feature">

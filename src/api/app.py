@@ -1,10 +1,17 @@
+"""Flask REST API for ETF Explorer.
+
+The API is the boundary between the browser and the data layer. Routes query
+PostgreSQL for structured/time-series data, query Neo4j for relationship views,
+calculate selected analytics, and return JSON that the frontend can render."""
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import psycopg2
 import math
 import statistics
 import os
-from datetime import timedelta
+import csv
+from datetime import timedelta, datetime
 from neo4j import GraphDatabase
 
 app = Flask(__name__)
@@ -12,25 +19,29 @@ CORS(app)
 
 
 def get_connection():
+    """Open a PostgreSQL connection for a single API request."""
     return psycopg2.connect(
-        host="localhost",
-        port="5432",
-        dbname="project_test",
-        user="hasnain"
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=os.getenv("POSTGRES_PORT", "5432"),
+        dbname=os.getenv("POSTGRES_DB", "project_test"),
+        user=os.getenv("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or None
     )
 
 
 def get_neo4j_driver():
+    """Create a Neo4j driver using environment variables with local-development defaults."""
     return GraphDatabase.driver(
         os.getenv("NEO4J_URI", "neo4j://127.0.0.1:7687"),
         auth=(
             os.getenv("NEO4J_USER", "neo4j"),
-            os.getenv("NEO4J_PASSWORD", "apan5400")
+            os.getenv("NEO4J_PASSWORD", "")
         )
     )
 
 
 def clean_number(value):
+    """Convert database numeric values to JSON-safe floats while preserving missing values as None."""
     if value is None:
         return None
 
@@ -43,6 +54,7 @@ def clean_number(value):
 
 
 def calculate_return(start_price, end_price):
+    """Calculate simple percentage return while guarding against missing or zero starting prices."""
     if start_price in (None, 0) or end_price is None:
         return None
 
@@ -51,6 +63,7 @@ def calculate_return(start_price, end_price):
 
 @app.route("/")
 def home():
+    """Return a minimal health-check response so the frontend can confirm the API is running."""
     return {
         "message": "ETF API is running"
     }
@@ -62,6 +75,7 @@ def home():
 
 @app.route("/etfs")
 def get_etfs():
+    """Return the ETF universe with core profile fields in symbol order."""
 
     conn = get_connection()
     cur = conn.cursor()
@@ -106,6 +120,7 @@ def get_etfs():
 
 @app.route("/etf/<symbol>")
 def get_etf(symbol):
+    """Return one ETF profile plus its latest stored adjusted price."""
 
     symbol = symbol.upper()
 
@@ -166,6 +181,7 @@ def get_etf(symbol):
 
 @app.route("/etf/<symbol>/holdings")
 def get_holdings(symbol):
+    """Return an ETF's holdings ordered from largest to smallest portfolio weight."""
 
     symbol = symbol.upper()
 
@@ -206,6 +222,7 @@ def get_holdings(symbol):
 
 @app.route("/etf/<symbol>/sectors")
 def get_sectors(symbol):
+    """Return an ETF's sector exposures ordered from largest to smallest weight."""
 
     symbol = symbol.upper()
 
@@ -243,6 +260,7 @@ def get_sectors(symbol):
 
 @app.route("/etf/<symbol>/analytics")
 def get_etf_analytics(symbol):
+    """Calculate diversification, return, volatility, Sharpe ratio, drawdown, and five-year performance for one ETF."""
 
     symbol = symbol.upper()
 
@@ -282,6 +300,8 @@ def get_etf_analytics(symbol):
     cur.close()
     conn.close()
 
+    # Convert database rows into a simple JSON-ready series before performing
+    # analytics. Invalid/missing prices have already been removed by the query.
     prices = [
         {
             "date": row[0],
@@ -325,6 +345,8 @@ def get_etf_analytics(symbol):
             one_year_prices[-1]["price"]
         )
 
+    # Weekly simple returns are the common input for both volatility and Sharpe
+    # calculations. The five-year window keeps the comparison period consistent.
     weekly_returns = []
 
     for index in range(1, len(five_year_prices)):
@@ -350,6 +372,8 @@ def get_etf_analytics(symbol):
                 annualized_return - risk_free_rate
             ) / volatility
 
+    # Maximum drawdown is calculated by tracking the running price peak and then
+    # recording the largest percentage fall from any prior peak.
     max_drawdown = None
 
     if five_year_prices:
@@ -403,6 +427,7 @@ def get_etf_analytics(symbol):
 
 @app.route("/explore")
 def explore_etfs():
+    """Translate structured beginner preferences into parameterized SQL filters and return matching ETFs."""
 
     goal = request.args.get("goal")
     risk = request.args.get("risk")
@@ -440,6 +465,9 @@ def explore_etfs():
     conn = get_connection()
     cur = conn.cursor()
 
+    # The explorer query computes reusable ETF-level statistics in CTEs before
+    # applying any user-selected filters. This keeps the filtering logic readable
+    # and avoids duplicating the same calculations in multiple conditions.
     query = """
         WITH ranked_holdings AS (
             SELECT
@@ -534,6 +562,8 @@ def explore_etfs():
 
     params = []
 
+    # Beginner-friendly labels deliberately map to explicit quantitative rules.
+    # The UI remains simple while the backend logic stays inspectable and testable.
     # Beginner-friendly goal
     if goal == "broad":
         query += """
@@ -620,6 +650,8 @@ def explore_etfs():
         """
         params.append(0.005)
 
+    # Sector choices require at least 5% exposure. EXISTS avoids duplicating ETF
+    # result rows while ensuring the requested sector has meaningful weight.
     # Sector preferences
     for sector in selected_sectors:
         query += """
@@ -733,6 +765,7 @@ def explore_etfs():
 # -----------------------------------
 
 def normalize_score(value, minimum, maximum, reverse=False):
+    """Scale a metric to the 0-1 range so different ETF measures can contribute to one weighted ranking."""
     if value is None:
         return 0.5
 
@@ -747,6 +780,7 @@ def normalize_score(value, minimum, maximum, reverse=False):
 
 
 def parse_investment_prompt(prompt):
+    """Map plain-English phrases to predefined investment intents and standardized sector names."""
     text = (prompt or "").lower()
 
     intents = {
@@ -759,6 +793,8 @@ def parse_investment_prompt(prompt):
         "sectors": []
     }
 
+    # Phrase matching is deterministic rather than model-driven. Each user phrase
+    # maps to a financial intent that has a predefined scoring rule below.
     phrase_map = {
         "low_fee": [
             "low fee", "low fees", "cheap", "low cost",
@@ -793,6 +829,8 @@ def parse_investment_prompt(prompt):
             for phrase in phrases
         )
 
+    # User vocabulary is normalized to the same sector labels stored in
+    # etf_sectors so free-text prompts can be compared with database data.
     sector_terms = {
         "INFORMATION TECHNOLOGY": [
             "technology", "tech", "software", "ai", "semiconductor"
@@ -847,6 +885,7 @@ def parse_investment_prompt(prompt):
 
 @app.route("/ai-search", methods=["POST"])
 def ai_search():
+    """Rank ETFs against the intents detected in a natural-language prompt; this is rule-based scoring, not an autonomous agent."""
 
     payload = request.get_json(silent=True) or {}
     prompt = payload.get("prompt", "").strip()
@@ -1045,6 +1084,9 @@ def ai_search():
                 1
             )
 
+    # Every detected intent contributes a weighted normalized score. This allows
+    # unlike metrics such as AUM, volatility, yield, and sector weight to be
+    # combined without comparing their raw units directly.
     scored = []
 
     for etf in etfs:
@@ -1210,6 +1252,7 @@ def ai_search():
 
 @app.route("/graph/<symbol1>/<symbol2>")
 def relationship_graph(symbol1, symbol2):
+    """Read two ETFs from Neo4j and return frontend-ready graph nodes, edges, and shared-relationship flags."""
 
     symbol1 = symbol1.upper()
     symbol2 = symbol2.upper()
@@ -1314,6 +1357,8 @@ def relationship_graph(symbol1, symbol2):
         if driver is not None:
             driver.close()
 
+    # After querying each ETF independently, group identical stock/sector labels
+    # to determine which nodes are shared by both selected funds.
     holding_etfs = {}
 
     for symbol in [symbol1, symbol2]:
@@ -1464,6 +1509,7 @@ def relationship_graph(symbol1, symbol2):
 
 @app.route("/compare/<symbol1>/<symbol2>")
 def compare_etfs(symbol1, symbol2):
+    """Return side-by-side ETF metrics, sectors, concentration, and shared holdings for two funds."""
 
     symbol1 = symbol1.upper()
     symbol2 = symbol2.upper()
@@ -1521,6 +1567,8 @@ def compare_etfs(symbol1, symbol2):
     for row in sector_rows:
         sectors[row[0]][row[1]] = clean_number(row[2])
 
+    # A self-join on constituent symbol identifies holdings that appear in both
+    # portfolios while preserving each ETF's individual weight.
     cur.execute("""
         SELECT
             a.symbol,
@@ -1588,6 +1636,87 @@ def compare_etfs(symbol1, symbol2):
         "sectors": sectors,
         "shared_holdings": shared_holdings,
         "top_10_concentration": concentration
+    })
+
+
+# -----------------------------------
+# STOCK HISTORY
+# -----------------------------------
+
+@app.route("/stock/<symbol>/history")
+def get_stock_history(symbol):
+    """Return a constituent's full stored price series plus latest price and one-year return."""
+    symbol = symbol.upper()
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT description
+        FROM etf_holdings
+        WHERE symbol = %s
+        AND description IS NOT NULL
+        AND LOWER(description) <> 'n/a'
+        ORDER BY weight DESC
+        LIMIT 1;
+    """, (symbol,))
+
+    name_row = cur.fetchone()
+    company_name = name_row[0] if name_row else symbol
+
+    # Prefer adjusted close when available because it reflects corporate actions;
+    # fall back to raw close so usable history is not discarded unnecessarily.
+    cur.execute("""
+        SELECT
+            price_date,
+            COALESCE(adjusted_close, close) AS price
+        FROM stock_prices
+        WHERE ticker = %s
+        AND COALESCE(adjusted_close, close) IS NOT NULL
+        ORDER BY price_date ASC;
+    """, (symbol,))
+
+    price_rows = cur.fetchall()
+
+    cur.close()
+    conn.close()
+
+    if len(price_rows) < 2:
+        return jsonify({
+            "error": f"Historical price data is unavailable for {symbol}."
+        }), 404
+
+    rows = [
+        {
+            "date": str(row[0]),
+            "price": clean_number(row[1])
+        }
+        for row in price_rows
+    ]
+
+    latest_price = rows[-1]["price"]
+    latest_date = datetime.strptime(rows[-1]["date"], "%Y-%m-%d")
+    one_year_cutoff = latest_date - timedelta(days=365)
+
+    one_year_rows = [
+        row for row in rows
+        if datetime.strptime(row["date"], "%Y-%m-%d") >= one_year_cutoff
+    ]
+
+    one_year_return = None
+
+    if len(one_year_rows) >= 2:
+        one_year_return = calculate_return(
+            one_year_rows[0]["price"],
+            one_year_rows[-1]["price"]
+        )
+
+    return jsonify({
+        "symbol": symbol,
+        "company_name": company_name,
+        "latest_price": latest_price,
+        "one_year_return": one_year_return,
+        "series": rows
     })
 
 

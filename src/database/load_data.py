@@ -1,17 +1,27 @@
+"""Load processed ETF profile, sector, holding, and weekly-price data into PostgreSQL.
+
+Fund profiles and prices use upserts so the loader can be rerun safely. Sectors
+and holdings are fully refreshed because their source files represent the latest
+complete snapshot for each ETF."""
+
+import os
 import pandas as pd
 import psycopg2
 
 conn = psycopg2.connect(
-    host="localhost",
-    port="5432",
-    dbname="project_test",
-    user="hasnain"
-)
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=os.getenv("POSTGRES_PORT", "5432"),
+        dbname=os.getenv("POSTGRES_DB", "project_test"),
+        user=os.getenv("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or None
+    )
 
 cur = conn.cursor()
 
 # -----------------------
 # LOAD ETF PROFILES
+# One row per ETF. ON CONFLICT keeps this stage idempotent: an existing symbol is
+# updated instead of duplicated when the loader is rerun.
 # -----------------------
 
 profiles_df = pd.read_csv("data/processed/etf_profiles.csv")
@@ -50,6 +60,8 @@ for _, row in profiles_df.iterrows():
 
 # -----------------------
 # LOAD ETF SECTORS
+# Sector rows represent a snapshot, so the table is cleared and rebuilt from the
+# processed file rather than trying to reconcile old and new exposure rows.
 # -----------------------
 
 sectors_df = pd.read_csv("data/processed/etf_sectors.csv")
@@ -74,6 +86,8 @@ for _, row in sectors_df.iterrows():
 
 # -----------------------
 # LOAD ETF HOLDINGS
+# Holdings are also refreshed as a snapshot. Each row carries etf_symbol so it
+# can be joined back to its parent fund.
 # -----------------------
 
 holdings_df = pd.read_csv("data/processed/etf_holdings.csv")
@@ -100,6 +114,8 @@ for _, row in holdings_df.iterrows():
 
 # -----------------------
 # LOAD ETF PRICES
+# ETF symbol + date is unique. Upserts allow revised adjusted-close values to be
+# loaded without creating duplicate observations.
 # -----------------------
 
 prices_df = pd.read_csv("data/processed/etf_prices.csv")

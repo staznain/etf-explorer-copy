@@ -1,3 +1,9 @@
+"""Legacy single-key ETF-profile extractor.
+
+This earlier extraction script downloads ETF profile, sector, and holdings data
+one symbol at a time. It is resumable, but unlike extract_all_etf_data.py it
+stops when the single configured Alpha Vantage key reaches its rate limit."""
+
 import requests
 import pandas as pd
 import json
@@ -28,6 +34,7 @@ os.makedirs(RAW_DIR, exist_ok=True)
 
 
 def is_valid_profile(data):
+    """Confirm the response contains the minimum ETF profile structures required by downstream transformation."""
     return (
         isinstance(data, dict)
         and "holdings" in data
@@ -37,6 +44,7 @@ def is_valid_profile(data):
 
 
 def is_rate_limited(data):
+    """Detect Alpha Vantage informational responses that indicate the request quota has been reached."""
     if not isinstance(data, dict):
         return False
 
@@ -49,6 +57,8 @@ def is_rate_limited(data):
 saved = 0
 skipped = 0
 
+# Existing profile/sector/holding files act as checkpoints so a later run can
+# continue from the first missing ETF instead of redownloading the universe.
 for index, symbol in enumerate(ETF_SYMBOLS, start=1):
     profile_path = f"{RAW_DIR}/{symbol.lower()}_profile.json"
     sectors_path = f"{RAW_DIR}/{symbol.lower()}_sectors.csv"
@@ -92,6 +102,8 @@ for index, symbol in enumerate(ETF_SYMBOLS, start=1):
         print(data)
         continue
 
+    # Preserve the full raw JSON for reproducibility, while also saving the two
+    # nested arrays as CSV files that are easier to inspect and transform.
     with open(profile_path, "w") as file:
         json.dump(data, file, indent=4)
 

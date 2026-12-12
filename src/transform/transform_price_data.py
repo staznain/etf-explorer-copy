@@ -1,3 +1,9 @@
+"""Convert raw Alpha Vantage weekly ETF price JSON into a single time-series table.
+
+Only valid adjusted closes are retained. Dates are parsed and sorted so later
+return, volatility, Sharpe-ratio, and drawdown calculations operate on a
+chronological series."""
+
 import json
 import pandas as pd
 import os
@@ -11,6 +17,7 @@ os.makedirs("data/processed", exist_ok=True)
 rows = []
 loaded_symbols = []
 
+# Flatten each ETF's date-keyed JSON response into one row per ETF/date pair.
 for symbol in ETF_SYMBOLS:
     price_path = f"data/raw/{symbol.lower()}_weekly_prices.json"
 
@@ -35,6 +42,8 @@ for symbol in ETF_SYMBOLS:
             errors="coerce"
         )
 
+        # Invalid numeric values are ignored rather than introducing unusable
+        # observations into downstream return calculations.
         if pd.isna(adjusted_close):
             continue
 
@@ -50,6 +59,7 @@ prices_df = pd.DataFrame(
     columns=["etf_symbol", "price_date", "adjusted_close"]
 )
 
+# Standardize the date type and ordering after all ETF observations are combined.
 if not prices_df.empty:
     prices_df["price_date"] = pd.to_datetime(
         prices_df["price_date"]

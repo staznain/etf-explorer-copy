@@ -1,9 +1,17 @@
+/*
+ * Homepage natural-language search behavior.
+ * The browser sends the user's sentence to Flask, then redirects to the returned
+ * ETF detail page. The backend performs rule-based intent mapping and scoring.
+ */
+
 const API_URL = "http://127.0.0.1:5000";
 
+// Cache the few homepage elements used by the search interaction.
 const form = document.getElementById("aiSearchForm");
 const input = document.getElementById("aiSearchInput");
 const button = document.getElementById("aiSearchButton");
 const status = document.getElementById("aiSearchStatus");
+// Submit a plain-English investment prompt to the Flask ranking endpoint and open the best ETF match.
 
 
 async function runAISearch(event) {

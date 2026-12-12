@@ -1,3 +1,8 @@
+<!--
+  Relationship Graph interface.
+  This page visualizes Neo4j ETF-to-stock and ETF-to-sector relationships for a selected
+  ETF pair. graph.js draws the returned nodes and edges as interactive SVG.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +35,7 @@
         </header>
 
 
+        <!-- Graph workflow: choose two ETFs, request graph data, then inspect overlap visually. -->
         <main class="graph-page">
 
             <section class="graph-hero">
@@ -41,6 +47,7 @@
             </section>
 
 
+            <!-- Selector card controls the ETF pair sent to the /graph Flask endpoint. -->
             <section class="graph-picker-card">
                 <div class="compare-picker-side">
                     <label for="graphETF1">ETF 1</label>

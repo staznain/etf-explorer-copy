@@ -1,3 +1,8 @@
+"""Central definition of the ETF universe used by the extraction and loading scripts.
+
+Keeping the symbols in one module ensures every stage of the pipeline works from
+the same 100-ETF universe instead of maintaining separate ticker lists."""
+
 ETF_SYMBOLS = [
     "VOO", "QQQ", "VTI", "SPY", "IVV", "DIA", "IWM", "SCHB", "ITOT", "RSP",
     "VUG", "VTV", "IWF", "IWD", "SCHG", "SCHV", "VB", "VO", "IJR", "IJH",

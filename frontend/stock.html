@@ -1,0 +1,94 @@
+<!--
+  Stock Detail interface.
+  Opened by clicking an ETF holding. stock.js reads the ticker from the URL, requests its
+  stored history from Flask, and renders selectable historical chart ranges.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock History | ETF Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app stock-detail-page">
+
+        <header class="topbar topbar-with-tabs stock-topbar">
+            <div class="brand-block">
+                <div class="logo">ETF<span>Explorer</span></div>
+                <p class="subtitle">Find ETFs using preferences that actually make sense.</p>
+            </div>
+
+            <nav class="app-tabs">
+                <a href="index.html" class="app-tab">Home</a>
+                <a href="search.html" class="app-tab">ETF Search</a>
+                <a href="compare.html" class="app-tab">ETF Comparison</a>
+                <a href="graph.html" class="app-tab">Relationship Graph</a>
+            </nav>
+
+            <a class="back-link stock-back-link" href="javascript:history.back()">← Back to ETF</a>
+        </header>
+
+        <!-- Constituent drill-down keeps the user inside the ETF Explorer workflow. -->
+        <main class="stock-detail-main">
+            <section class="stock-hero-card">
+                <div class="stock-identity">
+                    <div class="stock-company-logo-wrap">
+                        <img
+                            id="stockLogo" src=""
+                            alt="Stock logo"
+                            class="stock-company-logo"
+                        >
+                    </div>
+
+                    <div>
+                        <p class="eyebrow">HOLDING DETAIL</p>
+                        <div class="stock-symbol-line">
+                            <h1 id="stockSymbol">NVDA</h1>
+                            <span class="stock-equity-chip">Stock</span>
+                        </div>
+                        <p id="stockCompanyName" class="stock-company-name">Loading company...</p>
+                    </div>
+                </div>
+
+                <div class="stock-price-panel">
+                    <span class="stock-price-label">Latest Price</span>
+                    <strong id="stockLatestPrice" class="stock-main-price">Loading...</strong>
+                    <div class="stock-return-line">
+                        <span>1Y return</span>
+                        <strong id="stockOneYearReturn">Loading...</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="detail-section stock-performance-section">
+                <div class="stock-chart-toolbar">
+                    <div>
+                        <p class="eyebrow">HISTORICAL PERFORMANCE</p>
+                        <h2>Price History</h2>
+                        <p class="stock-chart-subtitle">
+                            Explore this holding's closing price across different time windows.
+                        </p>
+                    </div>
+
+                    <div class="stock-range-picker" id="stockRangePicker">
+                        <button data-range="7">1W</button>
+                        <button data-range="14">2W</button>
+                        <button data-range="30">1M</button>
+                        <button data-range="90">3M</button>
+                        <button data-range="180">6M</button>
+                        <button data-range="365" class="active">1Y</button>
+                    </div>
+                </div>
+
+                <div id="stockChart" class="performance-chart stock-performance-chart">
+                    <div class="loading">Loading stock history...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="stock.js"></script>
+</body>
+</html>

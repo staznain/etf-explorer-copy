@@ -1,10 +1,18 @@
+/*
+ * Structured ETF Search page.
+ * This file converts beginner-friendly form selections into query parameters,
+ * calls Flask's /explore endpoint, and renders matching ETF cards and explanations.
+ */
+
 const API_URL = "http://127.0.0.1:5000";
 
 const grid = document.getElementById("etfGrid");
 const resultCount = document.getElementById("resultCount");
 const activeFilters = document.getElementById("activeFilters");
 
+// A Set prevents duplicate sector filters while supporting multi-select behavior.
 const selectedSectors = new Set();
+// Format decimal ratios such as 0.25 as user-facing percentages.
 
 
 function percent(value) {
@@ -14,6 +22,7 @@ function percent(value) {
 
     return (value * 100).toFixed(2) + "%";
 }
+// Format a numeric latest price while leaving unavailable values blank.
 
 
 function formatPrice(value) {
@@ -23,6 +32,7 @@ function formatPrice(value) {
 
     return "$" + Number(value).toFixed(2);
 }
+// Abbreviate fund assets into readable billions/trillions for ETF cards.
 
 
 function formatAUM(value) {
@@ -40,6 +50,7 @@ function formatAUM(value) {
 
     return "$" + value.toLocaleString();
 }
+// Format whole-number metrics such as holdings count with separators.
 
 
 function formatNumber(value) {
@@ -49,6 +60,7 @@ function formatNumber(value) {
 
     return Number(value).toLocaleString();
 }
+// Read the current structured-search form state from the page.
 
 
 function getSelections() {
@@ -65,6 +77,7 @@ function getSelections() {
         holdingsCount: document.getElementById("holdingsCount").value
     };
 }
+// Translate selected UI values into the query-string names expected by Flask.
 
 
 function buildQueryParams() {
@@ -117,6 +130,7 @@ function buildQueryParams() {
 
     return params;
 }
+// Create human-readable labels for the currently active filters.
 
 
 function getFilterLabels() {
@@ -169,6 +183,7 @@ function getFilterLabels() {
 
     return labels;
 }
+// Update the filter-summary chips shown above the results.
 
 
 function renderActiveFilters() {
@@ -183,6 +198,7 @@ function renderActiveFilters() {
         .map(label => `<span class="active-filter-chip">${label}</span>`)
         .join("");
 }
+// Generate a short beginner-friendly description from an ETF's returned metrics.
 
 
 function describeETF(etf) {
@@ -214,6 +230,7 @@ function describeETF(etf) {
         parts.join(", ") + "."
     );
 }
+// Convert stored sector labels into cleaner display text.
 
 
 function formatSectorName(value) {
@@ -225,6 +242,7 @@ function formatSectorName(value) {
         .toLowerCase()
         .replace(/\b\w/g, char => char.toUpperCase());
 }
+// Capitalize a short display label without changing the underlying data.
 
 
 function capitalize(value) {
@@ -234,6 +252,7 @@ function capitalize(value) {
 
     return value.charAt(0).toUpperCase() + value.slice(1);
 }
+// Build compact metric/sector tags used on each result card.
 
 
 function buildTags(etf) {
@@ -263,6 +282,7 @@ function buildTags(etf) {
 
     return tags.slice(0, 3);
 }
+// Explain which selected preferences caused an ETF to appear in the result set.
 
 
 function buildWhyMatch(etf) {
@@ -336,6 +356,7 @@ function buildWhyMatch(etf) {
 
     return uniqueReasons.join(" · ");
 }
+// Call the /explore API using the current selections and refresh the result grid.
 
 
 async function loadETFs() {
@@ -372,6 +393,7 @@ async function loadETFs() {
         `;
     }
 }
+// Render ETF result cards and their beginner-friendly supporting information.
 
 
 function displayETFs(etfs) {
